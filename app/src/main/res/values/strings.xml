@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Resonance Player</string>
+    <string name="hello_world">Hello world!</string>
+    <string name="play_all">پخش همه</string>
+    <string name="back">بازگشت</string>
+    <string name="create_playlist">ایجاد پلی‌لیست جدید</string>
+    <string name="my_playlists">پلی‌لیست‌های من</string>
+    <string name="add_to_playlist">افزودن به پلی‌لیست</string>
+    <string name="playlist_empty">پلی‌لیست خالی است</string>
+    <string name="song_added">آهنگ به پلی‌لیست اضافه شد</string>
+    <string name="song_already_exists">این آهنگ قبلاً در پلی‌لیست وجود دارد</string>
+    <string name="playlist_deleted">پلی‌لیست حذف شد</string>
+    <string name="song_removed">آهنگ از پلی‌لیست حذف شد</string>
+    <string name="confirm_delete">آیا مطمئنید؟</string>
+    <string name="yes">بله</string>
+    <string name="no">خیر</string>
+    <string name="cancel">لغو</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/action_show_lyrics" android:title="نمایش متن آهنگ" />
+    <item android:id="@+id/action_bookmarks" android:title="Bookmark/Notes" />
+    <item android:id="@+id/action_ab_repeat" android:title="A-B Repeat" />
+    <item android:id="@+id/action_play_speed" android:title="سرعت و Pitch پخش" />
+    <item android:id="@+id/action_add_to_queue" android:title="افزودن به صف" />
+    <item android:id="@+id/action_add_to_playlist" android:title="افزودن به پلی‌لیست" />
+    <item android:id="@+id/action_edit_tags" android:title="ویرایش تگ‌ها" />
+    <item android:id="@+id/action_move_to_folder" android:title="انتقال به پوشه" />
+    <item android:id="@+id/action_audio_cutter" android:title="برش صدا" />
+    <item android:id="@+id/action_set_ringtone" android:title="تنظیم به عنوان زنگ" />
+    <item android:id="@+id/action_share" android:title="اشتراک‌گذاری" />
+    <item android:id="@+id/action_delete" android:title="حذف دائمی" />
+</menu>

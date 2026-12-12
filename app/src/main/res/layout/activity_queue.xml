@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/main_gradient_bg"
+    android:padding="16dp">
+
+    <!-- هدر صف -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:id="@+id/txtQueueTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="صف پخش"
+            android:textSize="24sp"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtQueueInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/txtQueueTitle"
+            android:textColor="#A0FFFFFF"
+            android:textSize="14sp"
+            android:layout_marginTop="4dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnShuffleQueue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🔀"
+                android:background="@drawable/button_round_small"
+                android:textColor="#FFFFFF"
+                android:layout_marginLeft="4dp" />
+
+            <Button
+                android:id="@+id/btnClearQueue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="پاک کردن"
+                android:background="@drawable/button_round_small"
+                android:textColor="#FFFFFF"
+                android:layout_marginLeft="4dp" />
+
+        </LinearLayout>
+
+    </RelativeLayout>
+
+    <!-- کنترل‌های صف -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="#201A1A1A"
+        android:padding="8dp">
+
+        <Button
+            android:id="@+id/btnPlayAll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="▶️ پخش همه"
+            android:background="@drawable/button_round"
+            android:textColor="#FFFFFF"
+            android:layout_marginRight="4dp" />
+
+        <Button
+            android:id="@+id/btnSaveQueue"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="💾 ذخیره"
+            android:background="@drawable/button_round"
+            android:textColor="#FFFFFF"
+            android:layout_marginLeft="4dp"
+            android:layout_marginRight="4dp" />
+
+        <Button
+            android:id="@+id/btnLoadQueue"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="📂 بارگذاری"
+            android:background="@drawable/button_round"
+            android:textColor="#FFFFFF"
+            android:layout_marginLeft="4dp" />
+
+    </LinearLayout>
+
+    <!-- لیست آهنگ‌های صف -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="آهنگ‌های صف:"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:padding="8dp"
+        android:background="#202020" />
+
+    <ListView
+        android:id="@+id/listQueue"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#20FFFFFF"
+        android:dividerHeight="1dp"
+        android:choiceMode="multipleChoice" />
+
+    <!-- دکمه پایین -->
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="بازگشت"
+        android:background="@drawable/button_round"
+        android:textColor="#FFFFFF"
+        android:layout_marginTop="16dp" />
+
+</LinearLayout>

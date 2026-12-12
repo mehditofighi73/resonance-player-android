@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/main_gradient_bg">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="اکولایزر"
+        android:textSize="24sp"
+        android:textColor="#FFFFFF"
+        android:gravity="center"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Preset:"
+        android:textColor="#CCCCCC"
+        android:layout_marginBottom="8dp" />
+
+    <Spinner
+        android:id="@+id/spinnerPresets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp" />
+
+    <!-- 5 باند EQ - نسخه ساده‌تر -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="5"
+        android:layout_marginBottom="8dp">
+
+        <LinearLayout
+            android:id="@+id/band31"
+            android:layout_width="0dp"
+            android:layout_height="120dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#111111"
+            android:layout_margin="4dp">
+            
+            <TextView
+                android:id="@+id/value31"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 dB"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+                
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/band125"
+            android:layout_width="0dp"
+            android:layout_height="120dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#111111"
+            android:layout_margin="4dp">
+            
+            <TextView
+                android:id="@+id/value125"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 dB"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+                
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/band500"
+            android:layout_width="0dp"
+            android:layout_height="120dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#111111"
+            android:layout_margin="4dp">
+            
+            <TextView
+                android:id="@+id/value500"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 dB"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+                
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/band2000"
+            android:layout_width="0dp"
+            android:layout_height="120dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#111111"
+            android:layout_margin="4dp">
+            
+            <TextView
+                android:id="@+id/value2000"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 dB"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+                
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/band8000"
+            android:layout_width="0dp"
+            android:layout_height="120dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#111111"
+            android:layout_margin="4dp">
+            
+            <TextView
+                android:id="@+id/value8000"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 dB"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+                
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- برچسب‌های فرکانس -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="5"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="24dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="31Hz"
+            android:textColor="#AAAAAA"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="125Hz"
+            android:textColor="#AAAAAA"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="500Hz"
+            android:textColor="#AAAAAA"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="2kHz"
+            android:textColor="#AAAAAA"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="8kHz"
+            android:textColor="#AAAAAA"
+            android:gravity="center" />
+
+    </LinearLayout>
+
+    <!-- راهنمای اکولایزر -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="برای تنظیم هر باند، روی نوار مربوطه بکشید (به سمت بالا: مثبت، به سمت پایین: منفی)"
+        android:textColor="#A0FFFFFF"
+        android:textSize="12sp"
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
+
+    <!-- دکمه‌ها -->
+    <Button
+        android:id="@+id/buttonSavePreset"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ذخیره به عنوان Preset جدید"
+        android:background="@drawable/button_round"
+        android:textColor="#FFFFFF"
+        android:layout_marginTop="8dp" />
+
+    <Button
+        android:id="@+id/buttonBack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="بازگشت به پخش‌کننده"
+        android:background="@drawable/button_round"
+        android:textColor="#FFFFFF"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>
