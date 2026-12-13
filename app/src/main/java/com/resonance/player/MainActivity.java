@@ -83,6 +83,17 @@ public class MainActivity extends Activity {
     private String pendingMetadataArtist;
     
     private Handler handler = new Handler();
+    private String shownSongPath = null;
+
+    // همگام‌سازی پشتیبان؛ اگر برودکست تغییر آهنگ از دست رفت، UI از خود سرویس اصلاح می‌شود.
+    private final Runnable uiSyncRunnable = new Runnable() {
+        @Override
+        public void run() {
+            syncSongInfoFromService();
+            handler.postDelayed(this, 1000);
+        }
+    };
+
     private RotateAnimation rotateAnim;
     private DatabaseHelper dbHelper;
     private HighQualitySongAdapter songAdapter;
@@ -107,16 +118,10 @@ public class MainActivity extends Activity {
                     case "com.resonance.player.SONG_CHANGED":
                         String title = intent.getStringExtra("title");
                         String artist = intent.getStringExtra("artist");
-                        String path = intent.getStringExtra("path"); // قابلیت جدید از کد دوم
-                        
-                        if (textTitle != null) textTitle.setText(title);
-                        if (textArtist != null) textArtist.setText(artist);
-                        updateCoverImage();
-                        
-                        // استفاده از path برای بهینه‌سازی بارگذاری کاور
-                        if (path != null && songAdapter != null && imageCover != null) {
-                            songAdapter.loadFullQualityCover(path, imageCover);
-                        }
+                        String path = intent.getStringExtra("path");
+
+                        // عنوان، هنرمند و کاور را از یک پیام و با یک مسیر واحد به‌روزرسانی کن.
+                        updateMetadata(title, artist, path);
                         
                         // قابلیت جدید از نسخه دوم: نمایش تعداد پخش آهنگ فعلی
                         if (musicService != null) {
@@ -260,16 +265,17 @@ public class MainActivity extends Activity {
     // قابلیت جدید از کد دوم: آپدیت متادیتا
     private void updateMetadata(String title, String artist, String path) {
         try {
-            if (textTitle != null) textTitle.setText(title);
-            if (textArtist != null) textArtist.setText(artist);
-            
-            if (songAdapter != null && path != null && imageCover != null) {
-                songAdapter.loadFullQualityCover(path, imageCover);
+            if (textTitle != null) textTitle.setText(title == null ? "" : title);
+            if (textArtist != null) textArtist.setText(artist == null ? "" : artist);
+
+            if (path != null && !path.isEmpty()) {
+                shownSongPath = path;
+                if (songAdapter != null && imageCover != null) {
+                    songAdapter.loadFullQualityCover(path, imageCover);
+                }
             }
-            
-            // همچنین وضعیت پخش را به‌روزرسانی کن
+
             updatePlayerUIFromService();
-            
         } catch (Exception e) {
             Log.e(TAG, "خطا در updateMetadata: " + e.getMessage());
         }
@@ -1653,8 +1659,11 @@ public class MainActivity extends Activity {
         
         try {
             String currentPath = musicService.getCurrentSongPath();
-            if (currentPath != null) {
-                songAdapter.loadFullQualityCover(currentPath, imageCover);
+            if (currentPath != null && !currentPath.isEmpty()) {
+                shownSongPath = currentPath;
+                if (songAdapter != null) {
+                    songAdapter.loadFullQualityCover(currentPath, imageCover);
+                }
             }
         } catch (Exception e) {
             Log.e(TAG, "خطا در updateCoverImage: " + e.getMessage());
@@ -1744,8 +1753,64 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateStats();
+        syncSongInfoFromService();
+        handler.removeCallbacks(uiSyncRunnable);
+        handler.postDelayed(uiSyncRunnable, 1000);
     }
-    
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(uiSyncRunnable);
+    }
+
+    private void syncSongInfoFromService() {
+        if (!isServiceBound || musicService == null) return;
+
+        try {
+            SongItem current = musicService.getCurrentSong();
+            if (current != null) {
+                String title = current.title == null ? "" : current.title;
+                String artist = current.artist == null ? "" : current.artist;
+
+                if (textTitle != null && !title.equals(textTitle.getText().toString())) {
+                    textTitle.setText(title);
+                }
+                if (textArtist != null && !artist.equals(textArtist.getText().toString())) {
+                    textArtist.setText(artist);
+                }
+
+                if (current.path != null && !current.path.isEmpty()
+                        && !current.path.equals(shownSongPath)) {
+                    shownSongPath = current.path;
+                    if (songAdapter != null && imageCover != null) {
+                        songAdapter.loadFullQualityCover(current.path, imageCover);
+                    }
+                }
+            }
+
+            boolean playing = musicService.isPlaying();
+            if (btnPlay != null) {
+                btnPlay.setImageResource(playing
+                        ? android.R.drawable.ic_media_pause
+                        : android.R.drawable.ic_media_play);
+            }
+
+            if (imageCover != null) {
+                if (playing) {
+                    Animation animation = imageCover.getAnimation();
+                    if (rotateAnim != null && (animation == null || !animation.hasStarted())) {
+                        imageCover.startAnimation(rotateAnim);
+                    }
+                } else {
+                    imageCover.clearAnimation();
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "خطا در syncSongInfoFromService: " + e.getMessage());
+        }
+    }
+
     @Override
     protected void onDestroy() {
         if (lyricsUpdater != null) handler.removeCallbacks(lyricsUpdater);

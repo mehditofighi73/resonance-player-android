@@ -94,6 +94,7 @@ public class MusicService extends Service implements
     private AudioFocusRequest focusRequest;
     
     private boolean isPrepared = false;
+    private String notificationCoverRequestPath = null;
 
     // محدودیت پرش خودکار پشت‌سرهم بعد از خطا
     private static final int MAX_CONSECUTIVE_ERROR_SKIPS = 3;
@@ -640,7 +641,9 @@ public class MusicService extends Service implements
             
             // ۳. اطلاع‌رسانی به MainActivity برای تغییر نام و متن (بدون لود عکس سنگین)
             broadcastSongChanged(song);
-            
+            updateNotificationAsync();
+            requestCoverForNotification(song.path);
+
         } catch (IllegalStateException e) {
             Log.e(TAG, "خطای IllegalStateException در playSong: " + e.getMessage());
             resetMediaPlayer();
@@ -1112,12 +1115,45 @@ public class MusicService extends Service implements
         new Thread(new Runnable() {
             @Override
             public void run() {
-                // عملیات سنگین لود عکس را اینجا انجام بده
                 updateNotification();
             }
         }).start();
     }
-    
+
+    // بارگذاری کاور باکیفیت برای آهنگ فعلی؛ پاسخ آهنگ قبلی اجازهٔ تغییر اعلان را ندارد.
+    private void requestCoverForNotification(final String path) {
+        if (path == null || path.isEmpty()) return;
+        if (path.equals(notificationCoverRequestPath)) return;
+        notificationCoverRequestPath = path;
+
+        HighQualityAlbumArtCache cache = HighQualityAlbumArtCache.getInstance(this);
+        Bitmap cached = cache.getFullQuality(path);
+        if (cached != null) {
+            notificationCoverRequestPath = null;
+            updateNotificationWithBitmap(cached, path);
+            return;
+        }
+
+        cache.loadFullQualityAsync(path, new HighQualityAlbumArtCache.AlbumArtListener() {
+            @Override
+            public void onAlbumArtLoaded(String loadedPath, Bitmap bitmap, boolean isThumbnail) {
+                if (path.equals(notificationCoverRequestPath)) {
+                    notificationCoverRequestPath = null;
+                }
+                if (!isThumbnail && bitmap != null && path.equals(loadedPath)) {
+                    updateNotificationWithBitmap(bitmap, path);
+                }
+            }
+
+            @Override
+            public void onAlbumArtError(String loadedPath, String error) {
+                if (path.equals(notificationCoverRequestPath)) {
+                    notificationCoverRequestPath = null;
+                }
+            }
+        });
+    }
+
     // ─ـ قابلیت جدید: لود آنی کاور ──────────────────────────────────────────
     
     private void onSongChanged() {
@@ -1164,13 +1200,23 @@ public class MusicService extends Service implements
     
     // متد بهبودیافته برای به‌روزرسانی نوتفیکیشن
     private void updateNotificationWithBitmap(Bitmap highResArt) {
+        updateNotificationWithBitmap(highResArt, null);
+    }
+
+    private void updateNotificationWithBitmap(Bitmap highResArt, String expectedPath) {
         try {
             SongItem currentSong = queueManager.getCurrentSong();
             if (currentSong == null) return;
+            if (expectedPath != null && !expectedPath.equals(currentSong.path)) return;
 
-            // اگر هنوز عکس باکیفیت آماده نشده، از نسخه بندانگشتی سریع استفاده کن
+            // ابتدا تصویر کامل کش‌شده، سپس thumbnail؛ در cache miss کاور کامل را بارگذاری کن.
             if (highResArt == null) {
-                highResArt = HighQualityAlbumArtCache.getInstance(this).getThumbnail(currentSong.path);
+                HighQualityAlbumArtCache cache = HighQualityAlbumArtCache.getInstance(this);
+                highResArt = cache.getFullQuality(currentSong.path);
+                if (highResArt == null) {
+                    highResArt = cache.getThumbnail(currentSong.path);
+                    requestCoverForNotification(currentSong.path);
+                }
             }
 
             // بروزرسانی متادیتا برای صفحه قفل (Lockscreen)
