@@ -94,7 +94,7 @@ public class MusicService extends Service implements
     private AudioFocusRequest focusRequest;
     
     private boolean isPrepared = false;
-    private String notificationCoverRequestPath = null;
+    private volatile String notificationCoverRequestPath = null;
 
     // محدودیت پرش خودکار پشت‌سرهم بعد از خطا
     private static final int MAX_CONSECUTIVE_ERROR_SKIPS = 3;
@@ -1121,7 +1121,7 @@ public class MusicService extends Service implements
     }
 
     // بارگذاری کاور باکیفیت برای آهنگ فعلی؛ پاسخ آهنگ قبلی اجازهٔ تغییر اعلان را ندارد.
-    private void requestCoverForNotification(final String path) {
+    private synchronized void requestCoverForNotification(final String path) {
         if (path == null || path.isEmpty()) return;
         if (path.equals(notificationCoverRequestPath)) return;
         notificationCoverRequestPath = path;
@@ -1129,7 +1129,9 @@ public class MusicService extends Service implements
         HighQualityAlbumArtCache cache = HighQualityAlbumArtCache.getInstance(this);
         Bitmap cached = cache.getFullQuality(path);
         if (cached != null) {
-            notificationCoverRequestPath = null;
+            if (path.equals(notificationCoverRequestPath)) {
+                notificationCoverRequestPath = null;
+            }
             updateNotificationWithBitmap(cached, path);
             return;
         }
