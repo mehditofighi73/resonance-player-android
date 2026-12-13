@@ -172,12 +172,19 @@ public class MainActivity extends Activity {
                     SongItem current = musicService.getCurrentSong();
                     updateMetadata(current.title, current.artist, current.path);
                 }
-                
-                if (musicService != null && musicService.isPlaying()) {
-                    if (btnPlay != null) btnPlay.setImageResource(android.R.drawable.ic_media_pause);
-                    if (imageCover != null) imageCover.startAnimation(rotateAnim);
-                    updatePlayerUIFromService();
+
+                boolean currentlyPlaying = musicService.isPlaying();
+                if (btnPlay != null) {
+                    btnPlay.setImageResource(currentlyPlaying
+                            ? android.R.drawable.ic_media_pause
+                            : android.R.drawable.ic_media_play);
                 }
+                if (imageCover != null) {
+                    if (currentlyPlaying) imageCover.startAnimation(rotateAnim);
+                    else imageCover.clearAnimation();
+                }
+                // Populate duration/position even when playback is paused or just prepared.
+                updatePlayerUIFromService();
                 
                 if (musicService != null) {
                     if (btnShuffle != null) btnShuffle.setAlpha(musicService.getShuffle() ? 1.0f : 0.4f);
@@ -1348,9 +1355,16 @@ public class MainActivity extends Activity {
                 if (textArtist != null) textArtist.setText(song.artist);
                 updateCoverImage();
                 
-                dbHelper.updatePlayHistory(song.id, java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
-                dbHelper.updateStatistics(song.duration);
-                updateStats();
+                // Playback has already been requested. Statistics failures must never
+                // be reported as playback failures or interrupt the player UI.
+                try {
+                    dbHelper.updatePlayHistory(song.id,
+                            java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
+                    dbHelper.updateStatistics(song.duration);
+                    updateStats();
+                } catch (Exception statsError) {
+                    Log.e(TAG, "پخش شروع شد اما ثبت آمار ناموفق بود", statsError);
+                }
             } else {
                 Toast.makeText(this, "سرویس موسیقی آماده نیست", Toast.LENGTH_SHORT).show();
             }
@@ -1662,7 +1676,11 @@ public class MainActivity extends Activity {
                 btnPlay.setImageResource(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
             }
             
+            if (dur <= 0 && musicService != null && musicService.getCurrentSong() != null) {
+                dur = (int) Math.max(0L, musicService.getCurrentSong().duration);
+            }
             if (dur > 0) {
+                cur = Math.max(0, Math.min(cur, dur));
                 if (seekBar != null) {
                     seekBar.setMax(dur);
                     seekBar.setProgress(cur);
@@ -1693,7 +1711,11 @@ public class MainActivity extends Activity {
             int cur = musicService.getCurrentPosition();
             int dur = musicService.getDuration();
             
+            if (dur <= 0 && musicService != null && musicService.getCurrentSong() != null) {
+                dur = (int) Math.max(0L, musicService.getCurrentSong().duration);
+            }
             if (dur > 0) {
+                cur = Math.max(0, Math.min(cur, dur));
                 if (seekBar != null) {
                     seekBar.setMax(dur);
                     seekBar.setProgress(cur);

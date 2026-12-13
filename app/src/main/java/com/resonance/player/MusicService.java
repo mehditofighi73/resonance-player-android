@@ -278,7 +278,11 @@ public class MusicService extends Service implements
             mediaPlayer.setOnCompletionListener(this);
             mediaPlayer.setOnPreparedListener(this);
             mediaPlayer.setOnErrorListener(this);
-            
+            mediaPlayer.setOnSeekCompleteListener(mp -> {
+                broadcastStatus();
+                updatePlaybackState();
+            });
+
             queueManager = new QueueManager();
             songList = new ArrayList<>();
             updateHandler = new Handler();
@@ -681,6 +685,10 @@ public class MusicService extends Service implements
         mediaPlayer.setOnCompletionListener(this);
         mediaPlayer.setOnPreparedListener(this);
         mediaPlayer.setOnErrorListener(this);
+        mediaPlayer.setOnSeekCompleteListener(mp -> {
+            broadcastStatus();
+            updatePlaybackState();
+        });
         isPrepared = false;
         updatePlaybackState();
     }
@@ -855,11 +863,16 @@ public class MusicService extends Service implements
     public void seekTo(int position) {
         if (mediaPlayer != null && isPrepared) {
             try {
-                mediaPlayer.seekTo(position);
-                broadcastStatus();
-                updatePlaybackState();
+                int duration = mediaPlayer.getDuration();
+                int target = Math.max(0, Math.min(position, duration));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    mediaPlayer.seekTo(target, MediaPlayer.SEEK_CLOSEST);
+                } else {
+                    mediaPlayer.seekTo(target);
+                }
             } catch (Exception e) {
                 Log.e(TAG, "خطا در seekTo", e);
+                broadcastStatus();
             }
         }
     }
