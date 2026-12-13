@@ -23,6 +23,7 @@ import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
@@ -93,6 +94,12 @@ public class MusicService extends Service implements
     private AudioFocusRequest focusRequest;
     
     private boolean isPrepared = false;
+    private volatile String notificationCoverRequestPath = null;
+
+    // محدودیت پرش خودکار پشت‌سرهم بعد از خطا
+    private static final int MAX_CONSECUTIVE_ERROR_SKIPS = 3;
+    private static final int MEDIA_ERROR_INVALID_OPERATION = -38;
+    private int consecutiveErrorSkips = 0;
     
     // متغیر کمکی برای مدیریت Audio Focus
     private boolean wasPlayingBeforeFocusLoss = false;
@@ -278,7 +285,11 @@ public class MusicService extends Service implements
             mediaPlayer.setOnCompletionListener(this);
             mediaPlayer.setOnPreparedListener(this);
             mediaPlayer.setOnErrorListener(this);
-            
+            mediaPlayer.setOnSeekCompleteListener(mp -> {
+                broadcastStatus();
+                updatePlaybackState();
+            });
+
             queueManager = new QueueManager();
             songList = new ArrayList<>();
             updateHandler = new Handler();
@@ -360,7 +371,7 @@ public class MusicService extends Service implements
             
             @Override
             public void onSeekTo(long pos) {
-                if (mediaPlayer != null) {
+                if (mediaPlayer != null && isPrepared) {
                     mediaPlayer.seekTo((int) pos);
                     updatePlaybackState();
                     broadcastStatus();
@@ -370,7 +381,9 @@ public class MusicService extends Service implements
         
         mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | 
                               MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
-        mediaSession.setActive(true);
+        // Keep the session inactive until the user explicitly starts playback.
+        // This prevents Android's media-resume handling from auto-starting music on app launch.
+        mediaSession.setActive(false);
     }
     
     // به‌روزرسانی وضعیت پخش برای MediaSession
@@ -386,7 +399,7 @@ public class MusicService extends Service implements
             state = PlaybackState.STATE_PAUSED;
         }
         
-        long position = mediaPlayer != null ? mediaPlayer.getCurrentPosition() : 0;
+        long position = getCurrentPosition();
         
         long actions = PlaybackState.ACTION_PLAY | 
                       PlaybackState.ACTION_PAUSE | 
@@ -579,8 +592,13 @@ public class MusicService extends Service implements
     }
     
     public void playSong(int position) {
-        if (position < 0 || position >= songList.size()) {
+        if (songList == null || position < 0 || position >= songList.size()) {
             return;
+        }
+
+        // A track selection is an explicit user playback request.
+        if (mediaSession != null && !mediaSession.isActive()) {
+            mediaSession.setActive(true);
         }
         
         queueManager.createQueue(songList, position);
@@ -623,7 +641,9 @@ public class MusicService extends Service implements
             
             // ۳. اطلاع‌رسانی به MainActivity برای تغییر نام و متن (بدون لود عکس سنگین)
             broadcastSongChanged(song);
-            
+            updateNotificationAsync();
+            requestCoverForNotification(song.path);
+
         } catch (IllegalStateException e) {
             Log.e(TAG, "خطای IllegalStateException در playSong: " + e.getMessage());
             resetMediaPlayer();
@@ -631,13 +651,8 @@ public class MusicService extends Service implements
         } catch (Exception e) {
             Log.e(TAG, "خطا در بارگذاری فایل آهنگ: " + e.getMessage());
             
-            // اگر خطایی رخ داد، با کمی تاخیر برو بعدی تا لوپ بی‌نهایت نشود
-            new Handler().postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    playNext();
-                }
-            }, 2000);
+            // پرش کنترل‌شده به آهنگ بعدی؛ از رد شدن بی‌نهایت کل صف جلوگیری می‌کند.
+            scheduleSkipAfterError(2000);
             
             Toast.makeText(this, "خطا در پخش: " + song.title, Toast.LENGTH_SHORT).show();
         }
@@ -645,6 +660,18 @@ public class MusicService extends Service implements
     
     private void playCurrentSong() {
         playSong(); // استفاده از متد جدید
+    }
+
+    private void scheduleSkipAfterError(long delayMs) {
+        if (consecutiveErrorSkips >= MAX_CONSECUTIVE_ERROR_SKIPS) {
+            Log.w(TAG, "تعداد پرش‌های خودکار پشت‌سرهم به سقف رسید؛ پخش متوقف شد");
+            consecutiveErrorSkips = 0;
+            broadcastStatus();
+            updatePlaybackState();
+            return;
+        }
+        consecutiveErrorSkips++;
+        new Handler(Looper.getMainLooper()).postDelayed(() -> playNext(), delayMs);
     }
     
     private void tryAgainCurrentSong() {
@@ -681,6 +708,10 @@ public class MusicService extends Service implements
         mediaPlayer.setOnCompletionListener(this);
         mediaPlayer.setOnPreparedListener(this);
         mediaPlayer.setOnErrorListener(this);
+        mediaPlayer.setOnSeekCompleteListener(mp -> {
+            broadcastStatus();
+            updatePlaybackState();
+        });
         isPrepared = false;
         updatePlaybackState();
     }
@@ -760,6 +791,10 @@ public class MusicService extends Service implements
             return;
         }
         
+        if (mediaSession != null && !mediaSession.isActive()) {
+            mediaSession.setActive(true);
+        }
+
         if (requestAudioFocus() && !mediaPlayer.isPlaying()) {
             try {
                 mediaPlayer.start();
@@ -855,11 +890,16 @@ public class MusicService extends Service implements
     public void seekTo(int position) {
         if (mediaPlayer != null && isPrepared) {
             try {
-                mediaPlayer.seekTo(position);
-                broadcastStatus();
-                updatePlaybackState();
+                int duration = mediaPlayer.getDuration();
+                int target = Math.max(0, Math.min(position, duration));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    mediaPlayer.seekTo(target, MediaPlayer.SEEK_CLOSEST);
+                } else {
+                    mediaPlayer.seekTo(target);
+                }
             } catch (Exception e) {
                 Log.e(TAG, "خطا در seekTo", e);
+                broadcastStatus();
             }
         }
     }
@@ -1005,6 +1045,7 @@ public class MusicService extends Service implements
     @Override
     public void onPrepared(MediaPlayer mp) {
         isPrepared = true;
+        consecutiveErrorSkips = 0;
         
         try {
             // آهنگ آماده پخش است
@@ -1032,6 +1073,11 @@ public class MusicService extends Service implements
     @Override
     public boolean onError(MediaPlayer mp, int what, int extra) {
         Log.e(TAG, "MediaPlayer Error: what=" + what + ", extra=" + extra);
+        // -38 نشان‌دهنده INVALID_OPERATION است، نه الزاماً خرابی فایل صوتی.
+        if (what == MEDIA_ERROR_INVALID_OPERATION) {
+            Log.w(TAG, "خطای حالت نامعتبر MediaPlayer نادیده گرفته شد");
+            return true;
+        }
         isPrepared = false;
         updatePlaybackState();
         
@@ -1042,12 +1088,7 @@ public class MusicService extends Service implements
         
         Toast.makeText(getApplicationContext(), msg, Toast.LENGTH_SHORT).show();
         
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                playNext();
-            }
-        }, 1200);
+        scheduleSkipAfterError(1200);
         
         return true;
     }
@@ -1074,12 +1115,47 @@ public class MusicService extends Service implements
         new Thread(new Runnable() {
             @Override
             public void run() {
-                // عملیات سنگین لود عکس را اینجا انجام بده
                 updateNotification();
             }
         }).start();
     }
-    
+
+    // بارگذاری کاور باکیفیت برای آهنگ فعلی؛ پاسخ آهنگ قبلی اجازهٔ تغییر اعلان را ندارد.
+    private synchronized void requestCoverForNotification(final String path) {
+        if (path == null || path.isEmpty()) return;
+        if (path.equals(notificationCoverRequestPath)) return;
+        notificationCoverRequestPath = path;
+
+        HighQualityAlbumArtCache cache = HighQualityAlbumArtCache.getInstance(this);
+        Bitmap cached = cache.getFullQuality(path);
+        if (cached != null) {
+            if (path.equals(notificationCoverRequestPath)) {
+                notificationCoverRequestPath = null;
+            }
+            updateNotificationWithBitmap(cached, path);
+            return;
+        }
+
+        cache.loadFullQualityAsync(path, new HighQualityAlbumArtCache.AlbumArtListener() {
+            @Override
+            public void onAlbumArtLoaded(String loadedPath, Bitmap bitmap, boolean isThumbnail) {
+                if (path.equals(notificationCoverRequestPath)) {
+                    notificationCoverRequestPath = null;
+                }
+                if (!isThumbnail && bitmap != null && path.equals(loadedPath)) {
+                    updateNotificationWithBitmap(bitmap, path);
+                }
+            }
+
+            @Override
+            public void onAlbumArtError(String loadedPath, String error) {
+                if (path.equals(notificationCoverRequestPath)) {
+                    notificationCoverRequestPath = null;
+                }
+            }
+        });
+    }
+
     // ─ـ قابلیت جدید: لود آنی کاور ──────────────────────────────────────────
     
     private void onSongChanged() {
@@ -1126,13 +1202,23 @@ public class MusicService extends Service implements
     
     // متد بهبودیافته برای به‌روزرسانی نوتفیکیشن
     private void updateNotificationWithBitmap(Bitmap highResArt) {
+        updateNotificationWithBitmap(highResArt, null);
+    }
+
+    private void updateNotificationWithBitmap(Bitmap highResArt, String expectedPath) {
         try {
             SongItem currentSong = queueManager.getCurrentSong();
             if (currentSong == null) return;
+            if (expectedPath != null && !expectedPath.equals(currentSong.path)) return;
 
-            // اگر هنوز عکس باکیفیت آماده نشده، از نسخه بندانگشتی سریع استفاده کن
+            // ابتدا تصویر کامل کش‌شده، سپس thumbnail؛ در cache miss کاور کامل را بارگذاری کن.
             if (highResArt == null) {
-                highResArt = HighQualityAlbumArtCache.getInstance(this).getThumbnail(currentSong.path);
+                HighQualityAlbumArtCache cache = HighQualityAlbumArtCache.getInstance(this);
+                highResArt = cache.getFullQuality(currentSong.path);
+                if (highResArt == null) {
+                    highResArt = cache.getThumbnail(currentSong.path);
+                    requestCoverForNotification(currentSong.path);
+                }
             }
 
             // بروزرسانی متادیتا برای صفحه قفل (Lockscreen)
@@ -1141,7 +1227,7 @@ public class MusicService extends Service implements
                     .putString(MediaMetadata.METADATA_KEY_TITLE, currentSong.title)
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, currentSong.artist)
                     .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, highResArt) // نمایش سریع
-                    .putLong(MediaMetadata.METADATA_KEY_DURATION, mediaPlayer.getDuration())
+                    .putLong(MediaMetadata.METADATA_KEY_DURATION, getDuration())
                     .build());
             }
 
@@ -1237,6 +1323,13 @@ public class MusicService extends Service implements
             intent.putExtra(EXTRA_DURATION, getDuration());
             intent.putExtra(EXTRA_SONG_TITLE, getCurrentSongTitle());
             intent.putExtra(EXTRA_SONG_ARTIST, getCurrentSongArtist());
+            // Include queue state in every status event so UI receivers cannot
+            // observe stale repeat/shuffle/position values between broadcasts.
+            intent.putExtra(EXTRA_QUEUE_SIZE, getQueueSize());
+            intent.putExtra(EXTRA_QUEUE_POSITION, getQueuePosition());
+            intent.putExtra(EXTRA_SHUFFLE, getShuffle());
+            intent.putExtra(EXTRA_REPEAT, getRepeat());
+            intent.putExtra(EXTRA_REPEAT_ONE, getRepeatOne());
             sendBroadcast(intent);
         } catch (Exception e) {
             Log.e(TAG, "خطا در broadcastStatus", e);
@@ -1246,6 +1339,7 @@ public class MusicService extends Service implements
     private void broadcastQueueStatus() {
         try {
             Intent intent = new Intent(BROADCAST_STATUS);
+            intent.putExtra(EXTRA_PLAYING, isPlaying());
             intent.putExtra(EXTRA_QUEUE_SIZE, getQueueSize());
             intent.putExtra(EXTRA_QUEUE_POSITION, getQueuePosition());
             intent.putExtra(EXTRA_SHUFFLE, getShuffle());

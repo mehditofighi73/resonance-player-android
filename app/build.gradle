@@ -12,6 +12,10 @@ def isReleaseBuild = gradle.startParameter.taskNames.any { taskName ->
 if (System.getenv('CI') == 'true' && isReleaseBuild && !releaseSigningConfigured) {
     throw new GradleException('Release signing secrets are missing. Configure the Android signing secrets in GitHub before building a release.')
 }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
 android {
     namespace 'com.resonance.player'
     compileSdk 36
@@ -19,8 +23,8 @@ android {
         applicationId 'com.resonance.player'
         minSdk 21
         targetSdk 36
-        versionCode 1
-        versionName '1.0.0'
+        versionCode 7
+        versionName '1.0.6-test'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

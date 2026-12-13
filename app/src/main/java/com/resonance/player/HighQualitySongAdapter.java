@@ -131,9 +131,12 @@ public class HighQualitySongAdapter extends ArrayAdapter<SongItem> {
      * متد کمکی برای لود کردن کاور بزرگ در اکتیویتی پخش
      * مستقیماً از پتانسیل کش استفاده می‌کند
      */
-    public void loadFullQualityCover(String path, final ImageView imageView) {
+    public void loadFullQualityCover(final String path, final ImageView imageView) {
         if (path == null || imageView == null) return;
-        
+
+        // شناسهٔ آهنگ درخواستی را روی View نگه می‌داریم تا پاسخ دیرهنگام قبلی اعمال نشود.
+        imageView.setTag(path);
+
         Bitmap cachedFull = albumArtCache.getFullQuality(path);
         if (cachedFull != null) {
             imageView.setImageBitmap(cachedFull);
@@ -142,7 +145,9 @@ public class HighQualitySongAdapter extends ArrayAdapter<SongItem> {
             albumArtCache.loadFullQualityAsync(path, new HighQualityAlbumArtCache.AlbumArtListener() {
                 @Override
                 public void onAlbumArtLoaded(String loadedPath, Bitmap bitmap, boolean isThumbnail) {
-                    if (!isThumbnail && bitmap != null) {
+                    if (!isThumbnail && bitmap != null
+                            && path.equals(loadedPath)
+                            && path.equals(imageView.getTag())) {
                         imageView.setImageBitmap(bitmap);
                         animateFadeIn(imageView);
                     }

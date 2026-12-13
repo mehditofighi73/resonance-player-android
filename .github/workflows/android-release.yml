@@ -1,6 +1,8 @@
 name: Android Signed Release
 on:
   push:
+    branches:
+      - literate-chainsaw
     tags:
       - 'v*'
   workflow_dispatch:

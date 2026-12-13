@@ -13,6 +13,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -44,7 +45,7 @@ public class HighQualityAlbumArtCache {
     private class LoadRequest {
         String path;
         boolean loadThumbnail;
-        AlbumArtListener listener;
+        ArrayList<AlbumArtListener> listeners = new ArrayList<>();
         int requestId;
     }
     
@@ -216,22 +217,33 @@ public class HighQualityAlbumArtCache {
     }
     
     private void loadAlbumArtAsync(String path, int width, int height, boolean isThumbnail, AlbumArtListener listener) {
-        String key = generateKey(path);
-        String cacheKey = key + (isThumbnail ? "_thumb" : "_full");
-        String requestKey = cacheKey + "_" + System.currentTimeMillis();
-        
-        // اگر در حال بارگذاری است، صبر کن
-        if (loadRequests.containsKey(cacheKey)) {
+        if (path == null || path.isEmpty()) {
+            if (listener != null) listener.onAlbumArtError(path, "مسیر آهنگ نامعتبر است");
             return;
         }
-        
-        LoadRequest request = new LoadRequest();
-        request.path = path;
-        request.loadThumbnail = isThumbnail;
-        request.listener = listener;
-        request.requestId = requestKey.hashCode();
-        loadRequests.put(cacheKey, request);
-        
+
+        String key = generateKey(path);
+        final String cacheKey = key + (isThumbnail ? "_thumb" : "_full");
+        final LoadRequest request;
+
+        synchronized (loadRequests) {
+            LoadRequest pending = loadRequests.get(cacheKey);
+            if (pending != null) {
+                // درخواست هم‌زمان برای یک کاور نباید listener جدید را از دست بدهد.
+                if (listener != null && !pending.listeners.contains(listener)) {
+                    pending.listeners.add(listener);
+                }
+                return;
+            }
+
+            request = new LoadRequest();
+            request.path = path;
+            request.loadThumbnail = isThumbnail;
+            request.requestId = (cacheKey + "_" + System.currentTimeMillis()).hashCode();
+            if (listener != null) request.listeners.add(listener);
+            loadRequests.put(cacheKey, request);
+        }
+
         new AlbumArtLoader(request).execute();
     }
     
@@ -431,31 +443,39 @@ public class HighQualityAlbumArtCache {
         
         @Override
         protected void onPostExecute(Bitmap bitmap) {
+            String key = generateKey(request.path);
+            String cacheKey = key + (request.loadThumbnail ? "_thumb" : "_full");
+
             if (bitmap != null) {
-                String key = generateKey(request.path);
-                String cacheKey = key + (request.loadThumbnail ? "_thumb" : "_full");
-                
-                // ذخیره در کش
                 LruCache<String, Bitmap> targetCache = request.loadThumbnail ? thumbnailCache : fullQualityCache;
                 File cacheDir = request.loadThumbnail ? thumbnailCacheDir : fullQualityCacheDir;
-                
                 targetCache.put(cacheKey, bitmap);
                 saveToDiskCache(cacheDir, cacheKey, bitmap);
-                
-                // اطلاع به listener
-                if (request.listener != null) {
-                    request.listener.onAlbumArtLoaded(request.path, bitmap, request.loadThumbnail);
-                }
-            } else if (request.listener != null) {
-                request.listener.onAlbumArtError(request.path, "خطا در بارگذاری تصویر");
             }
-            
-            // حذف از لیست درخواست‌ها
-            Object cacheKey = null;
-			loadRequests.remove(cacheKey);
+
+            ArrayList<AlbumArtListener> callbacks;
+            synchronized (loadRequests) {
+                if (loadRequests.get(cacheKey) == request) {
+                    loadRequests.remove(cacheKey);
+                }
+                callbacks = new ArrayList<>(request.listeners);
+            }
+
+            // تمام درخواست‌کننده‌های منتظر، نتیجهٔ همین بارگذاری را دریافت می‌کنند.
+            for (AlbumArtListener callback : callbacks) {
+                try {
+                    if (bitmap != null) {
+                        callback.onAlbumArtLoaded(request.path, bitmap, request.loadThumbnail);
+                    } else {
+                        callback.onAlbumArtError(request.path, "خطا در بارگذاری تصویر");
+                    }
+                } catch (Exception callbackError) {
+                    android.util.Log.e(TAG, "خطا در callback کاور", callbackError);
+                }
+            }
 
             long duration = System.currentTimeMillis() - startTime;
-            android.util.Log.d(TAG, "تصویر " + (request.loadThumbnail ? "کوچک" : "اصلی") + 
+            android.util.Log.d(TAG, "تصویر " + (request.loadThumbnail ? "کوچک" : "اصلی") +
                 " بارگذاری شد در " + duration + "ms");
         }
     }
