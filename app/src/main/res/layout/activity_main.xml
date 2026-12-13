@@ -4,54 +4,44 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/main_gradient_bg"
-    android:paddingStart="18dp"
-    android:paddingEnd="18dp"
-    android:paddingTop="12dp">
+    android:padding="15dp">
 
     <TextView
         android:id="@+id/txtStats"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="آماری موجود نیست"
-        android:textColor="#B9C1D5"
+        android:textColor="#A0FFFFFF"
         android:textSize="12sp"
-        android:layout_marginBottom="8dp" />
+        android:gravity="center"
+        android:layout_marginBottom="10dp"
+        android:text="آماری موجود نیست" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginBottom="10dp"
-        android:gravity="center_vertical"
+        android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@drawable/search_field_bg">
-
+        android:layout_marginBottom="10dp">
+        
         <EditText
             android:id="@+id/editSearch"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:hint="جست‌وجوی آهنگ، هنرمند یا آلبوم"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:paddingStart="14dp"
-            android:paddingEnd="4dp"
-            android:singleLine="true"
-            android:textColor="#F4F6FC"
-            android:textColorHint="#9AA5BC"
-            android:textSize="14sp" />
-
+            android:hint="جستجوی آهنگ..."
+            android:textColor="#FFFFFF"
+            android:textColorHint="#80FFFFFF"
+            android:background="#20FFFFFF"
+            android:padding="8dp"
+            android:singleLine="true" />
+            
         <ImageButton
             android:id="@+id/btnSearch"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:src="@android:drawable/ic_menu_search"
             android:background="@drawable/button_round"
-            android:contentDescription="جست‌وجو"
-            android:layout_marginEnd="3dp"
-            android:padding="11dp"
-            android:tint="#F4F6FC" />
+            android:layout_marginLeft="5dp" />
+            
     </LinearLayout>
 
     <TextView
@@ -59,262 +49,157 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="Resonance Player"
         android:textColor="#FFFFFF"
-        android:textSize="19sp"
-        android:textStyle="bold" />
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:text="Resonance Player" />
 
     <TextView
         android:id="@+id/textArtist"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="آهنگ‌های خود را انتخاب کنید"
-        android:textColor="#B9C1D5"
-        android:textSize="13sp"
-        android:layout_marginBottom="8dp" />
+        android:textColor="#AAAAAA"
+        android:layout_marginBottom="10dp"
+        android:text="آهنگ‌های خود را انتخاب کنید" />
 
     <ImageView
         android:id="@+id/imageCover"
-        android:layout_width="@dimen/player_artwork_size"
-        android:layout_height="@dimen/player_artwork_size"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
         android:layout_gravity="center"
-        android:background="@drawable/cover_border_rounded"
-        android:clipToOutline="true"
-        android:contentDescription="کاور آلبوم"
-        android:scaleType="centerCrop" />
+        android:scaleType="centerCrop"
+        android:background="@drawable/cover_border" />
 
     <SeekBar
         android:id="@+id/seekBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:progressTint="#A99BFF"
-        android:thumbTint="#FFFFFF" />
+        android:layout_marginTop="20dp"
+        android:progressDrawable="@android:drawable/progress_horizontal"
+        android:thumb="@android:drawable/presence_audio_online" />
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp">
-
-        <TextView
-            android:id="@+id/txtCurrentTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0:00"
-            android:textColor="#B9C1D5"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/txtRemainingTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:text="-0:00"
-            android:textColor="#B9C1D5"
-            android:textSize="11sp" />
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+        <TextView android:id="@+id/txtCurrentTime" 
+            android:layout_width="wrap_content" 
+            android:layout_height="wrap_content" 
+            android:text="0:00" 
+            android:textColor="#FFFFFF" />
+        <TextView android:id="@+id/txtRemainingTime" 
+            android:layout_width="wrap_content" 
+            android:layout_height="wrap_content" 
+            android:layout_alignParentRight="true" 
+            android:text="-0:00" 
+            android:textColor="#FFFFFF" />
     </RelativeLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:gravity="center"
-        android:orientation="horizontal">
-
-        <ImageButton
-            android:id="@+id/btnShuffle"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+        android:layout_marginTop="10dp">
+        <ImageButton android:id="@+id/btnShuffle" 
+            android:layout_width="40dp" 
+            android:layout_height="40dp" 
+            android:src="@android:drawable/ic_menu_directions" 
             android:background="@drawable/button_round"
             android:contentDescription="حالت تصادفی"
-            android:src="@android:drawable/ic_menu_directions"
-            android:tint="#D8DDF0"
-            android:alpha="0.55" />
-
-        <ImageButton
-            android:id="@+id/btnPrev"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_marginStart="8dp"
+            android:alpha="0.4"/>
+        <ImageButton android:id="@+id/btnPrev" 
+            android:layout_width="50dp" 
+            android:layout_height="50dp" 
+            android:src="@android:drawable/ic_media_previous" 
             android:background="@drawable/button_round"
-            android:contentDescription="آهنگ قبلی"
-            android:src="@android:drawable/ic_media_previous"
-            android:tint="#FFFFFF" />
-
-        <ImageButton
-            android:id="@+id/btnPlay"
-            android:layout_width="62dp"
-            android:layout_height="62dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:contentDescription="آهنگ قبلی"/>
+        <ImageButton android:id="@+id/btnPlay" 
+            android:layout_width="70dp" 
+            android:layout_height="70dp" 
+            android:src="@android:drawable/ic_media_play" 
             android:background="@drawable/button_round"
-            android:contentDescription="پخش یا توقف"
-            android:src="@android:drawable/ic_media_play"
-            android:tint="#FFFFFF" />
-
-        <ImageButton
-            android:id="@+id/btnNext"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_marginEnd="8dp"
+            android:contentDescription="پخش/توقف"/>
+        <ImageButton android:id="@+id/btnNext" 
+            android:layout_width="50dp" 
+            android:layout_height="50dp" 
+            android:src="@android:drawable/ic_media_next" 
             android:background="@drawable/button_round"
-            android:contentDescription="آهنگ بعدی"
-            android:src="@android:drawable/ic_media_next"
-            android:tint="#FFFFFF" />
-
-        <ImageButton
-            android:id="@+id/btnRepeat"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:contentDescription="آهنگ بعدی"/>
+        <ImageButton android:id="@+id/btnRepeat" 
+            android:layout_width="40dp" 
+            android:layout_height="40dp" 
+            android:src="@android:drawable/ic_menu_rotate" 
             android:background="@drawable/button_round"
             android:contentDescription="حالت تکرار"
-            android:src="@android:drawable/ic_menu_rotate"
-            android:tint="#D8DDF0"
-            android:alpha="0.55" />
+            android:alpha="0.4"/>
     </LinearLayout>
 
-    <HorizontalScrollView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="4dp"
-        android:fillViewport="false"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/btnEqualizer"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/button_round"
-                android:contentDescription="اکولایزر"
-                android:src="@android:drawable/ic_menu_edit"
-                android:tint="#E8EAFE" />
-
-            <ImageButton
-                android:id="@+id/btnPlaylist"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/button_round"
-                android:contentDescription="پلی‌لیست‌ها"
-                android:src="@android:drawable/ic_menu_agenda"
-                android:tint="#E8EAFE" />
-
-            <ImageButton
-                android:id="@+id/btnFavorites"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/button_round"
-                android:contentDescription="علاقه‌مندی‌ها"
-                android:src="@android:drawable/btn_star_big_on"
-                android:tint="#E8EAFE" />
-
-            <ImageButton
-                android:id="@+id/btnSleepTimer"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/button_round"
-                android:contentDescription="تایمر خواب"
-                android:src="@android:drawable/ic_lock_idle_alarm"
-                android:tint="#E8EAFE" />
-
-            <ImageButton
-                android:id="@+id/btnStats"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/button_round"
-                android:contentDescription="آمار پخش"
-                android:src="@android:drawable/ic_menu_info_details"
-                android:tint="#E8EAFE" />
-
-            <ImageButton
-                android:id="@+id/btnSettings"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/button_round"
-                android:contentDescription="تنظیمات"
-                android:src="@android:drawable/ic_menu_preferences"
-                android:tint="#E8EAFE" />
-
-            <ImageButton
-                android:id="@+id/btnQueue"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/button_round"
-                android:contentDescription="صف پخش"
-                android:src="@android:drawable/ic_menu_sort_by_size"
-                android:tint="#E8EAFE" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:layout_marginTop="4dp"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/chipAllSongs"
-                style="@style/LibraryFilterChip"
-                android:text="همه" />
-
-            <TextView
-                android:id="@+id/chipAlbums"
-                style="@style/LibraryFilterChip"
-                android:text="آلبوم‌ها" />
-
-            <TextView
-                android:id="@+id/chipFolders"
-                style="@style/LibraryFilterChip"
-                android:text="پوشه‌ها" />
-
-            <TextView
-                android:id="@+id/chipArtists"
-                style="@style/LibraryFilterChip"
-                android:text="هنرمندان" />
-
-            <TextView
-                android:id="@+id/chipRecent"
-                style="@style/LibraryFilterChip"
-                android:text="اخیراً پخش‌شده" />
-
-            <TextView
-                android:id="@+id/chipMostPlayed"
-                style="@style/LibraryFilterChip"
-                android:text="بیشترین پخش" />
-        </LinearLayout>
-    </HorizontalScrollView>
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="15dp">
+        <ImageButton android:id="@+id/btnEqualizer" 
+            android:layout_width="45dp" 
+            android:layout_height="45dp" 
+            android:src="@android:drawable/ic_menu_edit" 
+            android:background="@drawable/button_round"
+            android:contentDescription="اکولایزر"
+            android:layout_margin="5dp"/>
+        <ImageButton android:id="@+id/btnPlaylist" 
+            android:layout_width="45dp" 
+            android:layout_height="45dp" 
+            android:src="@android:drawable/ic_menu_agenda" 
+            android:background="@drawable/button_round"
+            android:contentDescription="پلی‌لیست‌ها"
+            android:layout_margin="5dp"/>
+        <ImageButton android:id="@+id/btnFavorites" 
+            android:layout_width="45dp" 
+            android:layout_height="45dp" 
+            android:src="@android:drawable/btn_star_big_on" 
+            android:background="@drawable/button_round"
+            android:contentDescription="علاقه‌مندی‌ها"
+            android:layout_margin="5dp"/>
+        <ImageButton android:id="@+id/btnSleepTimer" 
+            android:layout_width="45dp" 
+            android:layout_height="45dp" 
+            android:src="@android:drawable/ic_lock_idle_alarm" 
+            android:background="@drawable/button_round"
+            android:contentDescription="تایمر خواب"
+            android:layout_margin="5dp"/>
+        <ImageButton android:id="@+id/btnStats" 
+            android:layout_width="45dp" 
+            android:layout_height="45dp" 
+            android:src="@android:drawable/ic_menu_info_details" 
+            android:background="@drawable/button_round"
+            android:contentDescription="آمار پخش"
+            android:layout_margin="5dp"/>
+        <ImageButton android:id="@+id/btnSettings" 
+            android:layout_width="45dp" 
+            android:layout_height="45dp" 
+            android:src="@android:drawable/ic_menu_preferences" 
+            android:background="@drawable/button_round"
+            android:contentDescription="تنظیمات"
+            android:layout_margin="5dp"/>
+        <!-- *** دکمه جدید صف پخش *** -->
+        <ImageButton android:id="@+id/btnQueue" 
+            android:layout_width="45dp" 
+            android:layout_height="45dp" 
+            android:src="@android:drawable/ic_menu_sort_by_size" 
+            android:background="@drawable/button_round"
+            android:contentDescription="صف پخش"
+            android:layout_margin="5dp"/>
+    </LinearLayout>
 
     <ListView
         android:id="@+id/listSongs"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false"
-        android:divider="#1FFFFFFF"
-        android:dividerHeight="1dp"
-        android:paddingBottom="8dp"
-        android:scrollbarStyle="outsideOverlay" />
+        android:layout_marginTop="10dp"
+        android:divider="#20FFFFFF"
+        android:dividerHeight="1dp" />
+
 </LinearLayout>

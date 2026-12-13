@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="15 دقیقه"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_margin="4dp" />
 
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="30 دقیقه"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_margin="4dp" />
 
@@ -57,7 +57,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="60 دقیقه"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_margin="4dp" />
 
@@ -76,7 +76,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="زمان دلخواه"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_margin="4dp" />
 
@@ -86,7 +86,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="پایان آهنگ"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_margin="4dp" />
 
@@ -97,7 +97,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="لغو Sleep Timer"
-        android:background="@drawable/action_button_bg"
+        android:background="@drawable/button_round"
         android:textColor="#FFFFFF"
         android:layout_marginBottom="16dp"
         android:visibility="gone" />
@@ -107,7 +107,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="بازگشت"
-        android:background="@drawable/action_button_bg"
+        android:background="@drawable/button_round"
         android:textColor="#FFFFFF" />
 
 </LinearLayout>

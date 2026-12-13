@@ -9,19 +9,5 @@
         <item name="android:statusBarColor">#111522</item>
         <item name="android:navigationBarColor">#111522</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:fontFamily">sans</item>
-    </style>
-    <style name="LibraryFilterChip">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">32dp</item>
-        <item name="android:layout_marginEnd">8dp</item>
-        <item name="android:background">@drawable/library_filter_chip</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:gravity">center</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="android:textColor">#E8EAFE</item>
-        <item name="android:textSize">12sp</item>
     </style>
 </resources>

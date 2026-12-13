@@ -559,7 +559,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 String description = source.optString("description", "");
                 playlistValues.put(COLUMN_PLAYLIST_DESC,
                         description.length() > 500 ? description.substring(0, 500) : description);
-                playlistValues.put(COLUMN_CREATED_DATE, System.currentTimeMillis());
+                long createdAt = source.optLong("created_at", System.currentTimeMillis());
+                playlistValues.put(COLUMN_CREATED_DATE,
+                        createdAt > 0 ? createdAt : System.currentTimeMillis());
                 long playlistId = db.insertOrThrow(TABLE_PLAYLISTS, null, playlistValues);
 
                 JSONArray songs = source.optJSONArray("songs");

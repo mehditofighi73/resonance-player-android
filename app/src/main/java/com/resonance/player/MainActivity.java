@@ -51,8 +51,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
 
@@ -420,6 +418,11 @@ public class MainActivity extends Activity {
                 final Map<Long, Integer> positions = new HashMap<>();
                 for (int i = 0; i < orderedIds.size(); i++) {
                     positions.put(orderedIds.get(i), i);
+                }
+                // Recent/most-played views must not include tracks with no play history.
+                candidates.clear();
+                for (SongItem song : allSongs) {
+                    if (positions.containsKey(song.id)) candidates.add(song);
                 }
                 Collections.sort(candidates, new Comparator<SongItem>() {
                     @Override
@@ -1101,25 +1104,7 @@ public class MainActivity extends Activity {
     }
 
     private void showLyricsDialog(final SongItem song, String contents) {
-        final ArrayList<Long> timestamps = new ArrayList<>();
-        final ArrayList<String> lines = new ArrayList<>();
-        Pattern timestampPattern = Pattern.compile("\\[(\\d{1,3}):(\\d{2})(?:\\.(\\d{1,3}))?\\]");
-        for (String line : contents.split("\\r?\\n")) {
-            Matcher matcher = timestampPattern.matcher(line);
-            if (!matcher.find()) continue;
-            long minutes = Long.parseLong(matcher.group(1));
-            long seconds = Long.parseLong(matcher.group(2));
-            String fraction = matcher.group(3);
-            long millis = fraction == null ? 0
-                    : Long.parseLong((fraction + "00").substring(0, 3));
-            timestamps.add((minutes * 60 + seconds) * 1000 + millis);
-            lines.add(line.substring(matcher.end()).trim());
-        }
-
-        if (lines.isEmpty()) {
-            lines.add(contents.trim().isEmpty() ? "متنی برای نمایش وجود ندارد." : contents.trim());
-            timestamps.add(-1L);
-        }
+        final ArrayList<LrcParser.Line> lyrics = LrcParser.parse(contents);
 
         TextView lyricText = new TextView(this);
         lyricText.setTextColor(0xFFF4F6FC);
@@ -1151,12 +1136,14 @@ public class MainActivity extends Activity {
                 if (lyricsDialog == null || !lyricsDialog.isShowing()) return;
                 long position = isServiceBound && musicService != null
                         ? musicService.getCurrentPosition() : 0L;
-                int activeLine = 0;
-                for (int i = 0; i < timestamps.size(); i++) {
-                    if (timestamps.get(i) < 0 || timestamps.get(i) <= position) activeLine = i;
+                int activeLine = -1;
+                for (int i = 0; i < lyrics.size(); i++) {
+                    long timestamp = lyrics.get(i).timestampMillis;
+                    if (timestamp < 0 || timestamp <= position) activeLine = i;
                     else break;
                 }
-                lyricText.setText(lines.get(activeLine));
+                lyricText.setText(activeLine >= 0
+                        ? lyrics.get(activeLine).text : "♪");
                 handler.postDelayed(this, 500L);
             }
         };

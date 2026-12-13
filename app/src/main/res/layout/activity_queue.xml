@@ -41,7 +41,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="🔀"
-                android:background="@drawable/action_button_bg"
+                android:background="@drawable/button_round_small"
                 android:textColor="#FFFFFF"
                 android:layout_marginLeft="4dp" />
 
@@ -50,7 +50,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="پاک کردن"
-                android:background="@drawable/action_button_bg"
+                android:background="@drawable/button_round_small"
                 android:textColor="#FFFFFF"
                 android:layout_marginLeft="4dp" />
 
@@ -73,7 +73,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="▶️ پخش همه"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_marginRight="4dp" />
 
@@ -83,7 +83,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="💾 ذخیره"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_marginLeft="4dp"
             android:layout_marginRight="4dp" />
@@ -94,7 +94,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="📂 بارگذاری"
-            android:background="@drawable/action_button_bg"
+            android:background="@drawable/button_round"
             android:textColor="#FFFFFF"
             android:layout_marginLeft="4dp" />
 
@@ -126,7 +126,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="بازگشت"
-        android:background="@drawable/action_button_bg"
+        android:background="@drawable/button_round"
         android:textColor="#FFFFFF"
         android:layout_marginTop="16dp" />
 

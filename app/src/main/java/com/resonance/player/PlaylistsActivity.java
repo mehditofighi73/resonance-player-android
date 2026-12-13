@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -15,19 +14,12 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Toast;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 public class PlaylistsActivity extends Activity {
 
-    private static final int REQUEST_EXPORT_PLAYLISTS = 201;
-    private static final int REQUEST_IMPORT_PLAYLISTS = 202;
-    private static final int MAX_BACKUP_SIZE = 2 * 1024 * 1024;
     private ListView listPlaylists;
-    private Button btnCreatePlaylist, btnBack, btnExportPlaylists, btnImportPlaylists;
+    private Button btnCreatePlaylist, btnBack;
     private DatabaseHelper dbHelper;
     private ArrayList<Playlist> playlists;
     private ArrayAdapter<String> adapter;
@@ -47,8 +39,6 @@ public class PlaylistsActivity extends Activity {
         listPlaylists = (ListView) findViewById(R.id.listPlaylists);
         btnCreatePlaylist = (Button) findViewById(R.id.btnCreatePlaylist);
         btnBack = (Button) findViewById(R.id.btnBack);
-        btnExportPlaylists = (Button) findViewById(R.id.btnExportPlaylists);
-        btnImportPlaylists = (Button) findViewById(R.id.btnImportPlaylists);
         
         btnCreatePlaylist.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -62,30 +52,6 @@ public class PlaylistsActivity extends Activity {
             public void onClick(View v) {
                 finish();
             }
-        });
-
-        btnExportPlaylists.setOnClickListener(v -> {
-            new AlertDialog.Builder(this)
-                    .setTitle("خروجی پشتیبان")
-                    .setMessage("فایل پشتیبان شامل مسیر محلی آهنگ‌هاست. آن را فقط در مکانی امن ذخیره یا به‌اشتراک بگذارید.")
-                    .setPositiveButton("ادامه", (dialog, which) -> {
-                        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("application/json");
-                        intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                        intent.putExtra(Intent.EXTRA_TITLE, "resonance-playlists.json");
-                        startActivityForResult(intent, REQUEST_EXPORT_PLAYLISTS);
-                    })
-                    .setNegativeButton("لغو", null)
-                    .show();
-        });
-
-        btnImportPlaylists.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/json");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivityForResult(intent, REQUEST_IMPORT_PLAYLISTS);
         });
         
         listPlaylists.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -102,61 +68,6 @@ public class PlaylistsActivity extends Activity {
                 return true;
             }
         });
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
-        if (requestCode == REQUEST_EXPORT_PLAYLISTS) {
-            exportPlaylists(uri);
-        } else if (requestCode == REQUEST_IMPORT_PLAYLISTS) {
-            importPlaylists(uri);
-        }
-    }
-
-    private void exportPlaylists(Uri uri) {
-        try {
-            String json = dbHelper.exportPlaylistsJson();
-            if (json.getBytes(StandardCharsets.UTF_8).length > MAX_BACKUP_SIZE) {
-                throw new IllegalStateException("Playlist backup exceeds the size limit");
-            }
-            try (OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
-                if (output == null) throw new IllegalStateException("Backup destination is unavailable");
-                output.write(json.getBytes(StandardCharsets.UTF_8));
-                output.flush();
-            }
-            Toast.makeText(this, "پشتیبان پلی‌لیست‌ها ذخیره شد.", Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            Toast.makeText(this, "ذخیرهٔ پشتیبان ناموفق بود.", Toast.LENGTH_LONG).show();
-            android.util.Log.e("PlaylistsActivity", "Playlist backup export failed", e);
-        }
-    }
-
-    private void importPlaylists(Uri uri) {
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            try (InputStream input = getContentResolver().openInputStream(uri)) {
-                if (input == null) throw new IllegalStateException("Backup file is unavailable");
-                byte[] buffer = new byte[8192];
-                int count;
-                while ((count = input.read(buffer)) != -1) {
-                    if (bytes.size() + count > MAX_BACKUP_SIZE) {
-                        throw new IllegalArgumentException("Playlist backup exceeds the size limit");
-                    }
-                    bytes.write(buffer, 0, count);
-                }
-            }
-            int count = dbHelper.importPlaylistsJson(
-                    new String(bytes.toByteArray(), StandardCharsets.UTF_8));
-            loadPlaylists();
-            Toast.makeText(this, count + " پلی‌لیست بازیابی شد.", Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            Toast.makeText(this, "بازیابی ناموفق بود؛ فایل پشتیبان معتبر نیست.",
-                    Toast.LENGTH_LONG).show();
-            android.util.Log.e("PlaylistsActivity", "Playlist backup import failed", e);
-        }
     }
     
     private void loadPlaylists() {
