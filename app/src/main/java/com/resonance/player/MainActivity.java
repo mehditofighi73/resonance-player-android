@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
     private ImageView imageCover;
     private SeekBar seekBar;
     private ImageButton btnPlay, btnPrev, btnNext, btnShuffle, btnRepeat;
-    private ImageButton btnEqualizer, btnPlaylist, btnSettings, btnSearch, btnFavorites, btnSleepTimer, btnStats, btnQueue;
+    private ImageButton btnEqualizer, btnPlaylist, btnSettings, btnSearch, btnFavorites, btnSleepTimer, btnStats, btnQueue, btnShare;
     private EditText editSearch;
     private TextView chipAllSongs, chipAlbums, chipFolders, chipArtists, chipRecent, chipMostPlayed;
 
@@ -304,6 +304,7 @@ public class MainActivity extends Activity {
             btnSleepTimer = (ImageButton) findViewById(R.id.btnSleepTimer);
             btnStats = (ImageButton) findViewById(R.id.btnStats);
             btnQueue = (ImageButton) findViewById(R.id.btnQueue);
+            btnShare = (ImageButton) findViewById(R.id.btnShare);
             editSearch = (EditText) findViewById(R.id.editSearch);
             chipAllSongs = (TextView) findViewById(R.id.chipAllSongs);
             chipAlbums = (TextView) findViewById(R.id.chipAlbums);
@@ -713,6 +714,12 @@ public class MainActivity extends Activity {
                 });
             }
 
+            if (btnShare != null) {
+                btnShare.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { shareCurrentSong(); }
+                });
+            }
+
             if (chipAllSongs != null) {
                 chipAllSongs.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) { setLibraryMode("all"); }
@@ -766,6 +773,26 @@ public class MainActivity extends Activity {
         }
     }
     
+    private void shareCurrentSong() {
+        try {
+            SongItem current = musicService != null ? musicService.getCurrentSong() : null;
+            if (current == null) {
+                Toast.makeText(this, "ابتدا یک آهنگ را پخش کنید", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String title = current.title == null ? "بدون عنوان" : current.title;
+            String artist = current.artist == null ? "هنرمند نامشخص" : current.artist;
+            String shareText = title + " — " + artist + "\\n\\n" + "Shared with Resonance Player";
+            Intent sendIntent = new Intent(Intent.ACTION_SEND);
+            sendIntent.setType("text/plain");
+            sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+            startActivity(Intent.createChooser(sendIntent, "اشتراک‌گذاری آهنگ"));
+        } catch (Exception e) {
+            Log.e(TAG, "خطا در اشتراک‌گذاری آهنگ", e);
+            Toast.makeText(this, "امکان اشتراک‌گذاری این آهنگ وجود ندارد", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void openQueueActivity() {
         try {
             Intent intent = new Intent(this, QueueActivity.class);
