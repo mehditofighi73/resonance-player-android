@@ -47,6 +47,13 @@
         android:divider="#20FFFFFF"
         android:dividerHeight="1dp" />
 
+    <com.resonance.player.MiniPlayerBar
+        android:id="@+id/miniPlayerBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="4dp" />
+
     <Button
         android:id="@+id/btnBack"
         android:layout_width="match_parent"

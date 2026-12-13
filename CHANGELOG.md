@@ -5,6 +5,7 @@
 - Reworked the main player screen into a compact dark, card-based layout.
 - Added a circular album-art presentation with a violet/cyan ambient ring.
 - Added native Android Sharesheet support for the currently playing track.
+- Added a service-backed mini-player to queue, favorites, playlist, and playlist-detail screens.
 - Preserved the existing playback service, MediaSession, notification, and queue contracts.
 - Increased the Android version code to 7 for upgrade installation testing.
 
