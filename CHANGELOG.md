@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.6-test — player UI refresh
+
+- Reworked the main player screen into a compact dark, card-based layout.
+- Added a circular album-art presentation with a violet/cyan ambient ring.
+- Added native Android Sharesheet support for the currently playing track.
+- Preserved the existing playback service, MediaSession, notification, and queue contracts.
+- Increased the Android version code to 7 for upgrade installation testing.
+
 ## 1.0.0 — initial repository baseline
 
 ## Unreleased
