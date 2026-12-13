@@ -1323,6 +1323,13 @@ public class MusicService extends Service implements
             intent.putExtra(EXTRA_DURATION, getDuration());
             intent.putExtra(EXTRA_SONG_TITLE, getCurrentSongTitle());
             intent.putExtra(EXTRA_SONG_ARTIST, getCurrentSongArtist());
+            // Include queue state in every status event so UI receivers cannot
+            // observe stale repeat/shuffle/position values between broadcasts.
+            intent.putExtra(EXTRA_QUEUE_SIZE, getQueueSize());
+            intent.putExtra(EXTRA_QUEUE_POSITION, getQueuePosition());
+            intent.putExtra(EXTRA_SHUFFLE, getShuffle());
+            intent.putExtra(EXTRA_REPEAT, getRepeat());
+            intent.putExtra(EXTRA_REPEAT_ONE, getRepeatOne());
             sendBroadcast(intent);
         } catch (Exception e) {
             Log.e(TAG, "خطا در broadcastStatus", e);

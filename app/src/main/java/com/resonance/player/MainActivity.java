@@ -407,13 +407,27 @@ public class MainActivity extends Activity {
 
     private void setupSearch() {
         if (editSearch != null) {
+            final android.os.Handler searchHandler =
+                    new android.os.Handler(android.os.Looper.getMainLooper());
+            final Runnable[] pendingSearch = new Runnable[1];
             editSearch.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
                 @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) { 
-                    filterSongs(s.toString()); 
+                public void onTextChanged(final CharSequence s, int start, int before, int count) {
+                    if (pendingSearch[0] != null) {
+                        searchHandler.removeCallbacks(pendingSearch[0]);
+                    }
+                    pendingSearch[0] = new Runnable() {
+                        @Override public void run() {
+                            filterSongs(s == null ? "" : s.toString());
+                            pendingSearch[0] = null;
+                        }
+                    };
+                    searchHandler.postDelayed(pendingSearch[0], 220L);
                 }
+
                 @Override
                 public void afterTextChanged(Editable s) {}
             });
@@ -475,9 +489,12 @@ public class MainActivity extends Activity {
                 }
             }
             
-            songAdapter = new HighQualitySongAdapter(this, filteredSongs);
-            if (listSongs != null) {
-                listSongs.setAdapter(songAdapter);
+            if (songAdapter == null) {
+                songAdapter = new HighQualitySongAdapter(this, filteredSongs);
+                if (listSongs != null) listSongs.setAdapter(songAdapter);
+            } else {
+                // Keep the existing adapter and thumbnail cache alive while filtering.
+                songAdapter.updateSongs(filteredSongs);
             }
             
             if (filteredSongs.isEmpty() && query != null && !query.trim().isEmpty()) {
@@ -1443,10 +1460,16 @@ public class MainActivity extends Activity {
     private void toggleRepeat() {
         if (!isServiceBound || musicService == null) return;
         try {
-            boolean repeat = !musicService.getRepeat();
-            musicService.setRepeat(repeat);
-            if (btnRepeat != null) btnRepeat.setAlpha(repeat ? 1.0f : 0.4f);
-            Toast.makeText(this, repeat ? "حالت تکرار فعال شد" : "حالت تکرار غیرفعال شد", Toast.LENGTH_SHORT).show();
+            // Cycle through off -> repeat-all -> repeat-one -> off.
+            musicService.toggleRepeat();
+            boolean repeatAll = musicService.getRepeat();
+            boolean repeatOne = musicService.getRepeatOne();
+            if (btnRepeat != null) {
+                btnRepeat.setAlpha((repeatAll || repeatOne) ? 1.0f : 0.4f);
+            }
+            String state = repeatOne ? "تکرار همین آهنگ"
+                    : (repeatAll ? "تکرار صف پخش" : "تکرار غیرفعال");
+            Toast.makeText(this, state, Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             Log.e(TAG, "خطا در toggleRepeat: " + e.getMessage());
         }
