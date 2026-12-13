@@ -374,7 +374,9 @@ public class MusicService extends Service implements
         
         mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | 
                               MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
-        mediaSession.setActive(true);
+        // Keep the session inactive until the user explicitly starts playback.
+        // This prevents Android's media-resume handling from auto-starting music on app launch.
+        mediaSession.setActive(false);
     }
     
     // به‌روزرسانی وضعیت پخش برای MediaSession
@@ -583,8 +585,13 @@ public class MusicService extends Service implements
     }
     
     public void playSong(int position) {
-        if (position < 0 || position >= songList.size()) {
+        if (songList == null || position < 0 || position >= songList.size()) {
             return;
+        }
+
+        // A track selection is an explicit user playback request.
+        if (mediaSession != null && !mediaSession.isActive()) {
+            mediaSession.setActive(true);
         }
         
         queueManager.createQueue(songList, position);
@@ -768,6 +775,10 @@ public class MusicService extends Service implements
             return;
         }
         
+        if (mediaSession != null && !mediaSession.isActive()) {
+            mediaSession.setActive(true);
+        }
+
         if (requestAudioFocus() && !mediaPlayer.isPlaying()) {
             try {
                 mediaPlayer.start();
