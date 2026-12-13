@@ -36,7 +36,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="بازگشت"
-        android:background="@drawable/button_round"
+        android:background="@drawable/action_button_bg"
         android:textColor="#FFFFFF"
         android:layout_marginTop="16dp" />
 

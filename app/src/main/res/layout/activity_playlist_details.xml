@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:text="پخش همه"
             android:layout_alignParentRight="true"
-            android:background="@drawable/button_round"
+            android:background="@drawable/action_button_bg"
             android:textColor="#FFFFFF" />
 
     </RelativeLayout>
@@ -53,7 +53,7 @@
         android:layout_height="wrap_content"
         android:text="بازگشت"
         android:layout_marginTop="16dp"
-        android:background="@drawable/button_round"
+        android:background="@drawable/action_button_bg"
         android:textColor="#FFFFFF" />
 
 </LinearLayout>
