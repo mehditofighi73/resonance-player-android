@@ -782,7 +782,7 @@ public class MainActivity extends Activity {
             }
             String title = current.title == null ? "بدون عنوان" : current.title;
             String artist = current.artist == null ? "هنرمند نامشخص" : current.artist;
-            String shareText = title + " — " + artist + "\\n\\n" + "Shared with Resonance Player";
+            String shareText = title + " — " + artist + "\n\n" + "Shared with Resonance Player";
             Intent sendIntent = new Intent(Intent.ACTION_SEND);
             sendIntent.setType("text/plain");
             sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
