@@ -6,8 +6,12 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.widget.Toast;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
@@ -185,6 +189,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         int result = db.delete(TABLE_FAVORITES, COLUMN_FAV_PATH + " = ?", new String[]{path});
         db.close();
         return result > 0;
+    }
+
+    public void updateFavoriteDetails(String path, String title, String artist) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_FAV_TITLE, title);
+        values.put(COLUMN_FAV_ARTIST, artist);
+        try {
+            db.update(TABLE_FAVORITES, values, COLUMN_FAV_PATH + " = ?", new String[]{path});
+        } finally {
+            db.close();
+        }
     }
 
     public boolean isFavorite(String path) {
@@ -462,5 +478,131 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         db.close();
         return playCount;
+    }
+
+    public String exportPlaylistsJson() throws JSONException {
+        SQLiteDatabase db = getReadableDatabase();
+        JSONArray exportedPlaylists = new JSONArray();
+        Cursor playlistsCursor = db.query(TABLE_PLAYLISTS,
+                new String[]{COLUMN_PLAYLIST_ID, COLUMN_PLAYLIST_NAME,
+                        COLUMN_PLAYLIST_DESC, COLUMN_CREATED_DATE},
+                null, null, null, null, COLUMN_PLAYLIST_NAME + " COLLATE NOCASE ASC");
+        try {
+            while (playlistsCursor.moveToNext()) {
+                long playlistId = playlistsCursor.getLong(0);
+                JSONObject exportedPlaylist = new JSONObject();
+                exportedPlaylist.put("name", playlistsCursor.getString(1));
+                exportedPlaylist.put("description", playlistsCursor.getString(2));
+                exportedPlaylist.put("created_at", playlistsCursor.getLong(3));
+
+                JSONArray exportedSongs = new JSONArray();
+                Cursor songsCursor = db.query(TABLE_PLAYLIST_SONGS,
+                        new String[]{COLUMN_PS_SONG_PATH},
+                        COLUMN_PS_PLAYLIST_ID + " = ?",
+                        new String[]{String.valueOf(playlistId)},
+                        null, null, COLUMN_PS_ADDED_DATE + " ASC");
+                try {
+                    while (songsCursor.moveToNext()) {
+                        exportedSongs.put(songsCursor.getString(0));
+                    }
+                } finally {
+                    songsCursor.close();
+                }
+                exportedPlaylist.put("songs", exportedSongs);
+                exportedPlaylists.put(exportedPlaylist);
+            }
+        } finally {
+            playlistsCursor.close();
+            db.close();
+        }
+
+        JSONObject backup = new JSONObject();
+        backup.put("format_version", 1);
+        backup.put("playlists", exportedPlaylists);
+        return backup.toString(2);
+    }
+
+    public int importPlaylistsJson(String json) throws JSONException {
+        JSONObject backup = new JSONObject(json);
+        if (backup.optInt("format_version", -1) != 1) {
+            throw new JSONException("Unsupported playlist backup format");
+        }
+        JSONArray importedPlaylists = backup.optJSONArray("playlists");
+        if (importedPlaylists == null || importedPlaylists.length() > 1000) {
+            throw new JSONException("Invalid playlist list");
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+        int importedCount = 0;
+        db.beginTransaction();
+        try {
+            for (int i = 0; i < importedPlaylists.length(); i++) {
+                JSONObject source = importedPlaylists.optJSONObject(i);
+                if (source == null) continue;
+                String name = source.optString("name", "").trim();
+                if (name.isEmpty() || name.length() > 100) continue;
+
+                Cursor existing = db.query(TABLE_PLAYLISTS,
+                        new String[]{COLUMN_PLAYLIST_ID},
+                        "LOWER(" + COLUMN_PLAYLIST_NAME + ") = LOWER(?)",
+                        new String[]{name}, null, null, null);
+                boolean duplicate;
+                try {
+                    duplicate = existing.moveToFirst();
+                } finally {
+                    existing.close();
+                }
+                if (duplicate) continue;
+
+                ContentValues playlistValues = new ContentValues();
+                playlistValues.put(COLUMN_PLAYLIST_NAME, name);
+                String description = source.optString("description", "");
+                playlistValues.put(COLUMN_PLAYLIST_DESC,
+                        description.length() > 500 ? description.substring(0, 500) : description);
+                playlistValues.put(COLUMN_CREATED_DATE, System.currentTimeMillis());
+                long playlistId = db.insertOrThrow(TABLE_PLAYLISTS, null, playlistValues);
+
+                JSONArray songs = source.optJSONArray("songs");
+                if (songs != null) {
+                    if (songs.length() > 5000) throw new JSONException("Too many songs in playlist");
+                    HashSet<String> uniquePaths = new HashSet<>();
+                    for (int j = 0; j < songs.length(); j++) {
+                        String path = songs.optString(j, "").trim();
+                        if (path.isEmpty() || path.length() > 4096 || !uniquePaths.add(path)) continue;
+                        ContentValues songValues = new ContentValues();
+                        songValues.put(COLUMN_PS_PLAYLIST_ID, playlistId);
+                        songValues.put(COLUMN_PS_SONG_PATH, path);
+                        songValues.put(COLUMN_PS_ADDED_DATE, System.currentTimeMillis());
+                        db.insertOrThrow(TABLE_PLAYLIST_SONGS, null, songValues);
+                    }
+                }
+                importedCount++;
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+            db.close();
+        }
+        return importedCount;
+    }
+
+    public ArrayList<Long> getOrderedSongIds(boolean mostPlayedFirst) {
+        ArrayList<Long> songIds = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String order = mostPlayedFirst
+                ? COLUMN_PLAY_COUNT + " DESC, " + COLUMN_LAST_PLAYED + " DESC"
+                : COLUMN_LAST_PLAYED + " DESC";
+        Cursor cursor = db.query(TABLE_PLAY_HISTORY,
+                new String[]{COLUMN_SONG_ID},
+                null, null, null, null, order);
+        try {
+            while (cursor.moveToNext()) {
+                songIds.add(cursor.getLong(0));
+            }
+        } finally {
+            cursor.close();
+            db.close();
+        }
+        return songIds;
     }
 }

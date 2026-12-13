@@ -2,6 +2,13 @@
 
 ## 1.0.0 — initial repository baseline
 
+## Unreleased
+
+- Refresh the player and library screens with a consistent dark theme and more accessible spacing.
+- Add album, artist, folder, recent-play, and most-played library filters.
+- Add user-approved MediaStore metadata editing and locally selected synchronized LRC lyrics.
+- Add user-controlled playlist backup and restore, and disable automatic app-data backups.
+
 - Imported the native Java/XML Android source.
 - Added a reproducible Gradle Wrapper and modern Android build configuration.
 - Updated media and notification permissions for current Android versions.
