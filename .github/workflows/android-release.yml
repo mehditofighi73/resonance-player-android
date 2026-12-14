@@ -6,11 +6,14 @@ on:
       - resonance-1.0.7-design
     tags:
       - 'v*'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   release:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     name: Build and verify signed APK
     runs-on: ubuntu-latest
     env:
