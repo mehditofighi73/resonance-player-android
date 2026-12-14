@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - literate-chainsaw
+      - resonance-1.0.7-design
     tags:
       - 'v*'
   workflow_dispatch:
