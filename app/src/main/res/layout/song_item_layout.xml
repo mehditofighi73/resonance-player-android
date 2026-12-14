@@ -1,34 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="70dp"
+    android:layout_height="66dp"
     android:orientation="horizontal"
-    android:padding="8dp"
+    android:paddingStart="7dp"
+    android:paddingEnd="7dp"
     android:gravity="center_vertical"
-    android:background="@drawable/list_selector"
-    android:layout_marginBottom="1dp">
+    android:background="@drawable/list_selector">
 
     <ImageView
         android:id="@+id/imgItemIcon"
-        android:layout_width="54dp"
-        android:layout_height="54dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:src="@android:drawable/ic_media_play"
         android:scaleType="centerCrop"
-        android:background="@drawable/cover_border_rounded" />
+        android:background="@drawable/cover_border_rounded"
+        android:contentDescription="کاور آهنگ" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_marginLeft="12dp">
+        android:layout_marginStart="12dp">
 
         <TextView
             android:id="@+id/txtItemTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textColor="#F2EFF8"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:singleLine="true"
             android:ellipsize="end" />
@@ -37,18 +38,18 @@
             android:id="@+id/txtItemArtist"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#A0FFFFFF"
-            android:textSize="13sp"
-            android:layout_marginTop="2dp"
+            android:textColor="#8F899B"
+            android:textSize="11sp"
+            android:layout_marginTop="3dp"
             android:singleLine="true"
             android:ellipsize="end" />
     </LinearLayout>
-    
+
     <TextView
         android:id="@+id/txtItemDuration"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="#80FFFFFF"
-        android:textSize="12sp"
-        android:layout_marginLeft="8dp" />
+        android:textColor="#777181"
+        android:textSize="11sp"
+        android:layout_marginStart="10dp" />
 </LinearLayout>
