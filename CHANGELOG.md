@@ -1,17 +1,15 @@
 # Changelog
 
-## 1.0.0 — initial repository baseline
+## [1.0.7-test] - UI redesign iteration
 
-## Unreleased
+- Reworked the main screen into a restrained, dark premium layout.
+- Rebalanced the Now Playing area, playback controls, utility actions, and library list.
+- Refined search, filter chips, player controls, and song rows for clearer hierarchy.
+- Preserved existing view IDs and playback event wiring; no MusicService or MediaSession changes.
+- Kept the build on an isolated test branch; not merged into main and not an official release.
 
-- Refresh the player and library screens with a consistent dark theme and more accessible spacing.
-- Add album, artist, folder, recent-play, and most-played library filters.
-- Add user-approved MediaStore metadata editing and locally selected synchronized LRC lyrics.
-- Add user-controlled playlist backup and restore, and disable automatic app-data backups.
+## [1.0.5-test]
 
-- Imported the native Java/XML Android source.
-- Added a reproducible Gradle Wrapper and modern Android build configuration.
-- Updated media and notification permissions for current Android versions.
-- Added guarded receiver registration, foreground media service typing, and API-compatible notification builders.
-- Implemented current-song access, saved queue persistence, and service-owned sleep timer behavior.
-- Added CI and signed-release GitHub Actions workflows.
+- Debounced library search input and reused the song adapter during filtering.
+- Added three-state repeat behavior (off, repeat all, repeat one).
+- Included queue state in playback status broadcasts.
