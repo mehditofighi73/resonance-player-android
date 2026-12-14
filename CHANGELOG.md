@@ -1,13 +1,15 @@
 # Changelog
 
+## 1.0.5 — stable release
+
+- Improved local music library browsing with album, artist, folder, recent-play, and most-played filters.
+- Added responsive search filtering while preserving the song adapter and album-art cache.
+- Improved playback queue state synchronization, shuffle/repeat behavior, and repeat-one support.
+- Added local synchronized LRC lyrics and playlist backup/restore.
+- Refined album-art caching and playback UI behavior.
+- Preserved the native Java/XML architecture and background playback service.
+
 ## 1.0.0 — initial repository baseline
-
-## Unreleased
-
-- Refresh the player and library screens with a consistent dark theme and more accessible spacing.
-- Add album, artist, folder, recent-play, and most-played library filters.
-- Add user-approved MediaStore metadata editing and locally selected synchronized LRC lyrics.
-- Add user-controlled playlist backup and restore, and disable automatic app-data backups.
 
 - Imported the native Java/XML Android source.
 - Added a reproducible Gradle Wrapper and modern Android build configuration.
