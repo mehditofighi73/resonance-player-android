@@ -1,7 +1,7 @@
 name: Android CI
 on:
   push:
-    branches: [main, literate-chainsaw]
+    branches: [main, literate-chainsaw, resonance-1.0.7-design]
   pull_request:
     branches: [main]
   workflow_dispatch:
